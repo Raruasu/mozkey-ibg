@@ -32,6 +32,9 @@ class MozcDirectClient : public MozcClientInterface {
                               mozc::commands::Output* output) override;
   bool IsDirectModeCommand(const mozc::commands::KeyEvent& key) const override;
   bool GetConfig(mozc::config::Config* config) override;
+  mozc::commands::Output::ConfigUpdateResult CompareAndSetConfig(
+      const mozc::config::Config& expected, const mozc::config::Config& config,
+      mozc::config::Config* committed) override;
   void set_client_capability(
       const mozc::commands::Capability& capability) override;
   bool SyncData() override;

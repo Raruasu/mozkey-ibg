@@ -162,3 +162,167 @@ msgstr "ほかに何も表示していないときも変換ステータスを表
 #: mozc_response_parser.cc
 msgid "Unpin"
 msgstr "固定を解除"
+
+#: mozc_engine.h
+msgid "Use live conversion"
+msgstr "ライブ変換を使う"
+
+#: mozc_engine.h
+msgid "Live conversion delay (ms)"
+msgstr "ライブ変換の遅延（ミリ秒）"
+
+#: mozc_engine.h
+msgid "Minimum reading length for live conversion"
+msgstr "ライブ変換する最小の読みの長さ"
+
+#: mozc_engine.h
+msgid "Show the reading during live conversion"
+msgstr "ライブ変換中に読みを表示する"
+
+#: mozc_engine.h
+msgid "Show candidate window on first conversion"
+msgstr "初回変換で候補ウィンドウを表示する"
+
+#: mozc_engine.h
+msgid "Wait for Zenz result before showing live conversion"
+msgstr "Zenzの結果を待ってからライブ変換を表示する"
+
+#: mozc_engine.h
+msgid "Maximum wait for Zenz result (ms)"
+msgstr "Zenzの結果を待つ最大時間（ミリ秒）"
+
+#: mozc_engine.h
+msgid "Use Zenz live correction"
+msgstr "Zenzライブ補正を使う"
+
+#: mozc_engine.h
+msgid "Zenz correction delay (ms)"
+msgstr "Zenz補正の遅延（ミリ秒）"
+
+#: mozc_engine.h
+msgid "Zenz correction timeout (ms)"
+msgstr "Zenz補正のタイムアウト（ミリ秒）"
+
+#: mozc_engine.h
+msgid "Minimum reading length for Zenz correction"
+msgstr "Zenz補正する最小の読みの長さ"
+
+#: mozc_engine.h
+msgid "Left context length for Zenz (characters)"
+msgstr "Zenzの左文脈の長さ（文字）"
+
+#: mozc_engine.h
+msgid "Use right context for Zenz correction"
+msgstr "Zenz補正で右文脈を使う"
+
+#: mozc_engine.h
+msgid "Right context length for Zenz (characters)"
+msgstr "Zenzの右文脈の長さ（文字）"
+
+#: mozc_engine.h
+msgid "Allow Zenz candidates not in the Mozc candidate list"
+msgstr "Mozcの候補にないZenz候補を許可する"
+
+#: mozc_engine.h
+msgid "Zenz profile"
+msgstr "Zenzプロフィール"
+
+#: mozc_engine.h
+msgid "Zenz topic"
+msgstr "Zenzトピック"
+
+#: mozc_engine.h
+msgid "Zenz style"
+msgstr "Zenzスタイル"
+
+#: mozc_engine.h
+msgid "Zenz settings"
+msgstr "Zenz設定"
+
+#: mozc_engine.h
+msgid "Automatically block repeatedly rejected Zenz corrections"
+msgstr "繰り返し却下されたZenz補正を自動でブロックする"
+
+#: mozc_engine.h
+msgid "Rejected corrections needed to block"
+msgstr "ブロックに必要な却下回数"
+
+#: mozc_engine.h
+msgid "Minimum rejection rate to block (%)"
+msgstr "ブロックに必要な最小却下率（％）"
+
+#: mozc_engine.h
+msgid "Allow Zenz to change emoji"
+msgstr "Zenzによる絵文字の変更を許可する"
+
+#: mozc_engine.h
+msgid "Strictly preserve the reading in Zenz corrections"
+msgstr "Zenz補正で読みを厳密に保持する"
+
+#: mozc_engine.h
+msgid "Record Zenz feedback"
+msgstr "Zenzフィードバックを記録する"
+
+#: mozc_engine.h
+msgid "Reuse recorded Zenz feedback"
+msgstr "記録したZenzフィードバックを再利用する"
+
+#: mozc_engine.h
+msgid "Learn Mozc history from accepted Zenz corrections"
+msgstr "採用したZenz補正からMozc履歴を学習する"
+
+#: mozc_engine.h
+msgid "Keep learning when a commit is undone"
+msgstr "確定を取り消しても学習を保持する"
+
+#: mozc_engine.h
+msgid "Use direct commit"
+msgstr "直接確定を使う"
+
+#: mozc_engine.h
+msgid "History learning"
+msgstr "履歴学習"
+
+#: mozc_engine.h
+msgid "Use history suggestions"
+msgstr "履歴サジェストを使う"
+
+#: mozc_engine.h
+msgid "Use dictionary suggestions"
+msgstr "辞書サジェストを使う"
+
+#: mozc_engine.h
+msgid "Number of suggestions"
+msgstr "サジェストの数"
+
+#: mozc_engine.h
+msgid "Show conversion status indicator"
+msgstr "変換ステータスインジケータを表示する"
+
+#: mozc_engine.h
+msgid "Show mode indicator"
+msgstr "モードインジケータを表示する"
+
+#: mozc_engine.h
+msgid "Live Conversion Settings"
+msgstr "ライブ変換の設定"
+
+#: mozc_engine.h
+msgid "Zenz Settings"
+msgstr "Zenzの設定"
+
+#: mozc_engine.h
+msgid "Learning and Suggestions Settings"
+msgstr "学習とサジェストの設定"
+
+#: mozc_engine.h
+msgid "Learn from history"
+msgstr "履歴から学習する"
+
+#: mozc_engine.h
+msgid "Use history without recording"
+msgstr "記録せずに履歴を使う"
+
+#: mozc_engine.h
+msgid "Do not use history"
+msgstr "履歴を使わない"

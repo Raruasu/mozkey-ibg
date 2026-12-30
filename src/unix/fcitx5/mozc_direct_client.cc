@@ -221,6 +221,35 @@ bool MozcDirectClient::GetConfig(mozc::config::Config* config) {
   return true;
 }
 
+mozc::commands::Output::ConfigUpdateResult
+MozcDirectClient::CompareAndSetConfig(const mozc::config::Config& expected,
+                                      const mozc::config::Config& config,
+                                      mozc::config::Config* committed) {
+  if (committed == nullptr) {
+    return mozc::commands::Output::CONFIG_UPDATE_FAILED;
+  }
+  mozc::commands::Input input;
+  InitInput(&input);
+  input.set_type(mozc::commands::Input::COMPARE_AND_SET_CONFIG);
+  *input.mutable_expected_config() = expected;
+  *input.mutable_config() = config;
+
+  mozc::commands::Output output;
+  if (!Call(input, &output) ||
+      output.error_code() != mozc::commands::Output::SESSION_SUCCESS ||
+      !output.has_config_update_result()) {
+    return mozc::commands::Output::CONFIG_UPDATE_UNKNOWN;
+  }
+  if (output.config_update_result() ==
+      mozc::commands::Output::CONFIG_UPDATE_SUCCESS) {
+    if (!output.has_config()) {
+      return mozc::commands::Output::CONFIG_UPDATE_UNKNOWN;
+    }
+    *committed = output.config();
+  }
+  return output.config_update_result();
+}
+
 bool MozcDirectClient::SyncData() {
   return CallCommand(mozc::commands::Input::SYNC_DATA);
 }

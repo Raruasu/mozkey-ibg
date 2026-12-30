@@ -31,6 +31,16 @@ class MozcClientInterface {
   virtual bool IsDirectModeCommand(
       const mozc::commands::KeyEvent& key) const = 0;
   virtual bool GetConfig(mozc::config::Config* config) = 0;
+  // Atomically saves `config` only if the current server config
+  // still equals `expected`.  On success `committed` receives the
+  // config the server actually stored.  There is no fallback to an
+  // unconditional save; unsupported clients fail closed.
+  virtual mozc::commands::Output::ConfigUpdateResult CompareAndSetConfig(
+      const mozc::config::Config& /*expected*/,
+      const mozc::config::Config& /*config*/,
+      mozc::config::Config* /*committed*/) {
+    return mozc::commands::Output::CONFIG_UPDATE_FAILED;
+  }
   virtual void set_client_capability(
       const mozc::commands::Capability& capability) = 0;
   virtual bool SyncData() = 0;

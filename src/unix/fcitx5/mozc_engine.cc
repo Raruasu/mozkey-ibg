@@ -42,6 +42,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -53,12 +54,14 @@
 #include "base/version.h"
 #include "grimodex/protocol_v1_secure_reader.h"
 #include "protocol/commands.pb.h"
+#include "protocol/config.pb.h"
 #include "unix/fcitx5/grimodex_consumer_registrar.h"
 #include "unix/fcitx5/i18nwrapper.h"
 #include "unix/fcitx5/mozc_client_interface.h"
 #include "unix/fcitx5/mozc_client_pool.h"
 #include "unix/fcitx5/mozc_response_parser.h"
 #include "unix/fcitx5/mozc_state.h"
+#include "unix/fcitx5/server_config_bridge.h"
 
 namespace fcitx {
 
@@ -70,6 +73,157 @@ constexpr uint64_t kGrimodexConsumerTimerAccuracyUsec = 1000 * 1000;
 std::string GrimodexConsumerTimestamp() {
   return absl::FormatTime("%Y-%m-%dT%H:%M:%E3SZ", absl::Now(),
                           absl::UTCTimeZone());
+}
+
+constexpr char kLiveConversionSubConfigPath[] = "live-conversion";
+constexpr char kZenzSubConfigPath[] = "zenz";
+constexpr char kLearningSubConfigPath[] = "learning";
+
+// How many times a sub-config save re-reads the latest server config and
+// retries CompareAndSet after a conflict.  The conflict window is the
+// time between the read and the compare-and-set, so one retry is enough
+// in practice; a second conflict means another writer is actively saving.
+constexpr int kMaxCompareAndSetAttempts = 2;
+
+void FillLiveConversionConfig(const LiveConversionSettings& settings,
+                              LiveConversionConfig* config) {
+  config->useLiveConversion.setValue(settings.use_live_conversion);
+  config->liveConversionDelay.setValue(settings.live_conversion_delay_msec);
+  config->liveConversionMinKeyLength.setValue(
+      settings.live_conversion_min_key_length);
+  config->showLiveConversionReading.setValue(
+      settings.show_live_conversion_ruby_window);
+  config->showCandidateWindowOnInitialConversion.setValue(
+      settings.show_candidate_window_on_initial_conversion);
+  config->deferLiveConversionDisplayUntilZenzResult.setValue(
+      settings.defer_live_conversion_display_until_zenz_result);
+  config->zenzDeferredPresentationTimeout.setValue(
+      settings.zenz_deferred_presentation_timeout_msec);
+}
+
+LiveConversionSettings ReadLiveConversionConfig(
+    const LiveConversionConfig& config) {
+  LiveConversionSettings settings;
+  settings.use_live_conversion = config.useLiveConversion.value();
+  settings.live_conversion_delay_msec = config.liveConversionDelay.value();
+  settings.live_conversion_min_key_length =
+      config.liveConversionMinKeyLength.value();
+  settings.show_live_conversion_ruby_window =
+      config.showLiveConversionReading.value();
+  settings.show_candidate_window_on_initial_conversion =
+      config.showCandidateWindowOnInitialConversion.value();
+  settings.defer_live_conversion_display_until_zenz_result =
+      config.deferLiveConversionDisplayUntilZenzResult.value();
+  settings.zenz_deferred_presentation_timeout_msec =
+      config.zenzDeferredPresentationTimeout.value();
+  return settings;
+}
+
+void FillZenzConfig(const ZenzSettings& settings, ZenzConfig* config) {
+  config->useZenzLiveCorrection.setValue(settings.use_zenz_live_correction);
+  config->zenzLiveCorrectionDelay.setValue(
+      settings.zenz_live_correction_delay_msec);
+  config->zenzLiveCorrectionTimeout.setValue(
+      settings.zenz_live_correction_timeout_msec);
+  config->zenzLiveCorrectionMinKeyLength.setValue(
+      settings.zenz_live_correction_min_key_length);
+  config->zenzLiveCorrectionLeftContextLength.setValue(
+      settings.zenz_live_correction_left_context_length);
+  config->useZenzLiveCorrectionRightContext.setValue(
+      settings.use_zenz_live_correction_right_context);
+  config->zenzLiveCorrectionRightContextLength.setValue(
+      settings.zenz_live_correction_right_context_length);
+  config->useZenzSyntheticCandidate.setValue(
+      settings.use_zenz_synthetic_candidate);
+  config->zenzLiveCorrectionProfile.setValue(
+      settings.zenz_live_correction_profile);
+  config->zenzLiveCorrectionTopic.setValue(settings.zenz_live_correction_topic);
+  config->zenzLiveCorrectionStyle.setValue(settings.zenz_live_correction_style);
+  config->zenzLiveCorrectionSettings.setValue(
+      settings.zenz_live_correction_settings);
+  config->useZenzAutoBlockRejectedCorrection.setValue(
+      settings.use_zenz_auto_block_rejected_correction);
+  config->zenzAutoBlockRejectThreshold.setValue(
+      settings.zenz_auto_block_reject_threshold);
+  config->zenzAutoBlockMinimumRejectPercentage.setValue(
+      settings.zenz_auto_block_minimum_reject_percentage);
+  config->allowZenzEmojiChanges.setValue(settings.allow_zenz_emoji_changes);
+  config->useZenzStrictReadingPreservation.setValue(
+      settings.use_zenz_strict_reading_preservation);
+}
+
+ZenzSettings ReadZenzConfig(const ZenzConfig& config) {
+  ZenzSettings settings;
+  settings.use_zenz_live_correction = config.useZenzLiveCorrection.value();
+  settings.zenz_live_correction_delay_msec =
+      config.zenzLiveCorrectionDelay.value();
+  settings.zenz_live_correction_timeout_msec =
+      config.zenzLiveCorrectionTimeout.value();
+  settings.zenz_live_correction_min_key_length =
+      config.zenzLiveCorrectionMinKeyLength.value();
+  settings.zenz_live_correction_left_context_length =
+      config.zenzLiveCorrectionLeftContextLength.value();
+  settings.use_zenz_live_correction_right_context =
+      config.useZenzLiveCorrectionRightContext.value();
+  settings.zenz_live_correction_right_context_length =
+      config.zenzLiveCorrectionRightContextLength.value();
+  settings.use_zenz_synthetic_candidate =
+      config.useZenzSyntheticCandidate.value();
+  settings.zenz_live_correction_profile =
+      config.zenzLiveCorrectionProfile.value();
+  settings.zenz_live_correction_topic = config.zenzLiveCorrectionTopic.value();
+  settings.zenz_live_correction_style = config.zenzLiveCorrectionStyle.value();
+  settings.zenz_live_correction_settings =
+      config.zenzLiveCorrectionSettings.value();
+  settings.use_zenz_auto_block_rejected_correction =
+      config.useZenzAutoBlockRejectedCorrection.value();
+  settings.zenz_auto_block_reject_threshold =
+      config.zenzAutoBlockRejectThreshold.value();
+  settings.zenz_auto_block_minimum_reject_percentage =
+      config.zenzAutoBlockMinimumRejectPercentage.value();
+  settings.allow_zenz_emoji_changes = config.allowZenzEmojiChanges.value();
+  settings.use_zenz_strict_reading_preservation =
+      config.useZenzStrictReadingPreservation.value();
+  return settings;
+}
+
+void FillLearningConfig(const LearningSettings& settings,
+                        LearningConfig* config) {
+  config->useZenzFeedbackRecording.setValue(
+      settings.use_zenz_feedback_recording);
+  config->useZenzFeedbackReuse.setValue(settings.use_zenz_feedback_reuse);
+  config->useZenzMozcHistoryLearning.setValue(
+      settings.use_zenz_mozc_history_learning);
+  config->preserveLearningOnCommitUndo.setValue(
+      settings.preserve_learning_on_commit_undo);
+  config->useDirectCommit.setValue(settings.use_direct_commit);
+  config->historyLearningLevel.setValue(settings.history_learning_level);
+  config->useHistorySuggest.setValue(settings.use_history_suggest);
+  config->useDictionarySuggest.setValue(settings.use_dictionary_suggest);
+  config->suggestionsSize.setValue(settings.suggestions_size);
+  config->showConversionStatusIndicator.setValue(
+      settings.show_conversion_status_indicator);
+  config->useModeIndicator.setValue(settings.use_mode_indicator);
+}
+
+LearningSettings ReadLearningConfig(const LearningConfig& config) {
+  LearningSettings settings;
+  settings.use_zenz_feedback_recording =
+      config.useZenzFeedbackRecording.value();
+  settings.use_zenz_feedback_reuse = config.useZenzFeedbackReuse.value();
+  settings.use_zenz_mozc_history_learning =
+      config.useZenzMozcHistoryLearning.value();
+  settings.preserve_learning_on_commit_undo =
+      config.preserveLearningOnCommitUndo.value();
+  settings.use_direct_commit = config.useDirectCommit.value();
+  settings.history_learning_level = config.historyLearningLevel.value();
+  settings.use_history_suggest = config.useHistorySuggest.value();
+  settings.use_dictionary_suggest = config.useDictionarySuggest.value();
+  settings.suggestions_size = config.suggestionsSize.value();
+  settings.show_conversion_status_indicator =
+      config.showConversionStatusIndicator.value();
+  settings.use_mode_indicator = config.useModeIndicator.value();
+  return settings;
 }
 
 }  // namespace
@@ -300,8 +454,153 @@ void MozcEngine::setConfig(const RawConfig& config) {
   safeSaveAsIni(config_, "conf/mozkey-ibg.conf");
 }
 
-void MozcEngine::reloadConfig() {
-  readAsIni(config_, "conf/mozkey-ibg.conf");
+void MozcEngine::reloadConfig() { readAsIni(config_, "conf/mozkey-ibg.conf"); }
+
+bool MozcEngine::RefreshServerConfigSnapshot() const {
+  std::unique_ptr<MozcClientInterface> client = createClient();
+  mozc::config::Config config;
+  if (!client || !client->GetConfig(&config)) {
+    // The server is not running (GetConfig does not start it).  Keep the
+    // last known values, or the defaults before the first successful
+    // read; saving is refused until a snapshot exists, so stale display
+    // values can never overwrite the server config.
+    if (!server_config_unavailable_logged_) {
+      FCITX_WARN() << "Mozkey server config is unavailable; server "
+                      "settings pages show last known values and cannot "
+                      "be saved until the server is running";
+      server_config_unavailable_logged_ = true;
+    }
+    return false;
+  }
+  server_config_unavailable_logged_ = false;
+  server_config_snapshot_ = config;
+  FillLiveConversionConfig(ExtractLiveConversionSettings(config),
+                           &live_conversion_config_);
+  FillZenzConfig(ExtractZenzSettings(config), &zenz_config_);
+  FillLearningConfig(ExtractLearningSettings(config), &learning_config_);
+  return true;
+}
+
+const Configuration* MozcEngine::getSubConfig(const std::string& path) const {
+  if (path == kLiveConversionSubConfigPath) {
+    RefreshServerConfigSnapshot();
+    return &live_conversion_config_;
+  }
+  if (path == kZenzSubConfigPath) {
+    RefreshServerConfigSnapshot();
+    return &zenz_config_;
+  }
+  if (path == kLearningSubConfigPath) {
+    RefreshServerConfigSnapshot();
+    return &learning_config_;
+  }
+  return nullptr;
+}
+
+void MozcEngine::setSubConfig(const std::string& path,
+                              const RawConfig& config) {
+  // The edited values are diffed against the snapshot the page was filled
+  // from.  Without a snapshot there is no baseline, and applying the
+  // displayed defaults could overwrite server values the user never saw,
+  // so refuse to save (fail closed) instead.
+  if (!server_config_snapshot_) {
+    FCITX_WARN() << "Refusing to save Mozkey server settings for " << path
+                 << " without a server config snapshot; open the settings "
+                    "page again while the server is running";
+    return;
+  }
+  const mozc::config::Config baseline_snapshot = *server_config_snapshot_;
+
+  // Seed the edited copy from the baseline so a partial RawConfig leaves
+  // untouched fields at their baseline values (and therefore out of the
+  // diff), instead of resetting them to defaults.
+  std::function<bool(mozc::config::Config*)> apply_edited;
+  bool has_changes = false;
+  if (path == kLiveConversionSubConfigPath) {
+    const LiveConversionSettings baseline =
+        ExtractLiveConversionSettings(baseline_snapshot);
+    LiveConversionConfig edited_config;
+    FillLiveConversionConfig(baseline, &edited_config);
+    edited_config.load(config, true);
+    const LiveConversionSettings edited =
+        ReadLiveConversionConfig(edited_config);
+    has_changes = edited != baseline;
+    apply_edited = [edited, baseline](mozc::config::Config* target) {
+      return ApplyLiveConversionSettings(edited, baseline, target);
+    };
+  } else if (path == kZenzSubConfigPath) {
+    const ZenzSettings baseline = ExtractZenzSettings(baseline_snapshot);
+    ZenzConfig edited_config;
+    FillZenzConfig(baseline, &edited_config);
+    edited_config.load(config, true);
+    const ZenzSettings edited = ReadZenzConfig(edited_config);
+    has_changes = edited != baseline;
+    apply_edited = [edited, baseline](mozc::config::Config* target) {
+      return ApplyZenzSettings(edited, baseline, target);
+    };
+  } else if (path == kLearningSubConfigPath) {
+    const LearningSettings baseline =
+        ExtractLearningSettings(baseline_snapshot);
+    LearningConfig edited_config;
+    FillLearningConfig(baseline, &edited_config);
+    edited_config.load(config, true);
+    const LearningSettings edited = ReadLearningConfig(edited_config);
+    has_changes = edited != baseline;
+    apply_edited = [edited, baseline](mozc::config::Config* target) {
+      return ApplyLearningSettings(edited, baseline, target);
+    };
+  } else {
+    return;
+  }
+  if (!has_changes) {
+    return;
+  }
+
+  std::unique_ptr<MozcClientInterface> client = createClient();
+  if (!client) {
+    FCITX_WARN() << "Failed to save Mozkey server settings for " << path
+                 << ": no client";
+    return;
+  }
+  for (int attempt = 0; attempt < kMaxCompareAndSetAttempts; ++attempt) {
+    mozc::config::Config latest;
+    if (!client->GetConfig(&latest)) {
+      FCITX_WARN() << "Failed to save Mozkey server settings for " << path
+                   << ": cannot read the current server config";
+      return;
+    }
+    mozc::config::Config target = latest;
+    if (!apply_edited(&target)) {
+      // The latest server config already has the edited values (for
+      // example the same change was made in the Qt dialog meanwhile).
+      server_config_snapshot_ = latest;
+      RefreshServerConfigSnapshot();
+      return;
+    }
+    mozc::config::Config committed;
+    const auto result = client->CompareAndSetConfig(latest, target, &committed);
+    if (result == mozc::commands::Output::CONFIG_UPDATE_SUCCESS) {
+      server_config_snapshot_ = committed;
+      FillLiveConversionConfig(ExtractLiveConversionSettings(committed),
+                               &live_conversion_config_);
+      FillZenzConfig(ExtractZenzSettings(committed), &zenz_config_);
+      FillLearningConfig(ExtractLearningSettings(committed), &learning_config_);
+      return;
+    }
+    if (result != mozc::commands::Output::CONFIG_UPDATE_CONFLICT) {
+      FCITX_WARN() << "Failed to save Mozkey server settings for " << path
+                   << ": CompareAndSet result " << static_cast<int>(result);
+      // The outcome may be unknown; resync the display with the server.
+      RefreshServerConfigSnapshot();
+      return;
+    }
+    // Conflict: another writer saved between our read and the
+    // compare-and-set.  Loop to re-read and re-apply only the fields the
+    // user edited here onto the newer config.
+  }
+  FCITX_WARN() << "Failed to save Mozkey server settings for " << path
+               << ": repeated config conflicts";
+  RefreshServerConfigSnapshot();
 }
 void MozcEngine::activate(const fcitx::InputMethodEntry& /*entry*/,
                           fcitx::InputContextEvent& event) {

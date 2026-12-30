@@ -157,3 +157,167 @@ msgstr ""
 #: mozc_response_parser.cc
 msgid "Unpin"
 msgstr ""
+
+#: mozc_engine.h
+msgid "Use live conversion"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Live conversion delay (ms)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Minimum reading length for live conversion"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Show the reading during live conversion"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Show candidate window on first conversion"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Wait for Zenz result before showing live conversion"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Maximum wait for Zenz result (ms)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use Zenz live correction"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz correction delay (ms)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz correction timeout (ms)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Minimum reading length for Zenz correction"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Left context length for Zenz (characters)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use right context for Zenz correction"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Right context length for Zenz (characters)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Allow Zenz candidates not in the Mozc candidate list"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz profile"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz topic"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz style"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz settings"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Automatically block repeatedly rejected Zenz corrections"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Rejected corrections needed to block"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Minimum rejection rate to block (%)"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Allow Zenz to change emoji"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Strictly preserve the reading in Zenz corrections"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Record Zenz feedback"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Reuse recorded Zenz feedback"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Learn Mozc history from accepted Zenz corrections"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Keep learning when a commit is undone"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use direct commit"
+msgstr ""
+
+#: mozc_engine.h
+msgid "History learning"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use history suggestions"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use dictionary suggestions"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Number of suggestions"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Show conversion status indicator"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Show mode indicator"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Live Conversion Settings"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Zenz Settings"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Learning and Suggestions Settings"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Learn from history"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Use history without recording"
+msgstr ""
+
+#: mozc_engine.h
+msgid "Do not use history"
+msgstr ""

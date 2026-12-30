@@ -42,6 +42,11 @@ bool MozcIPCClient::IsDirectModeCommand(
 bool MozcIPCClient::GetConfig(mozc::config::Config* config) {
   return client_->GetConfig(config);
 }
+mozc::commands::Output::ConfigUpdateResult MozcIPCClient::CompareAndSetConfig(
+    const mozc::config::Config& expected, const mozc::config::Config& config,
+    mozc::config::Config* committed) {
+  return client_->CompareAndSetConfig(expected, config, committed);
+}
 void MozcIPCClient::set_client_capability(
     const mozc::commands::Capability& capability) {
   return client_->set_client_capability(capability);
